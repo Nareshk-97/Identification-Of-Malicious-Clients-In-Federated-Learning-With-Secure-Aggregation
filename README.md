@@ -140,6 +140,7 @@ It does not currently demonstrate detection from live federated-learning traffic
 
 ## 06. Solution Approach
 
+
 The implemented pipeline is a conventional supervised-learning workflow:
 
 1. Read the CSV dataset.

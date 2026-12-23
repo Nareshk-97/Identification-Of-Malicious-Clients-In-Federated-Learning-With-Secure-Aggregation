@@ -22,40 +22,43 @@
 
 ## 01. Project Overview
 
-FedGT is a Python-based machine-learning prototype that classifies client records into behavioural categories using six numerical indicators associated with network performance and system-resource utilization. A trained Random Forest classifier performs the prediction. The repository provides two user-facing interfaces:
+FedGT is a Python-based machine-learning prototype that classifies client records into behavioural categories using six numerical indicators associated with network performance and system-resource utilization. A trained Random Forest classifier performs the prediction.
 
-- **Flask application:** a login page, a form-based prediction page, and an analytics dashboard.
-- **Streamlit application:** a multipage-style interactive interface for project information, predictions, and model/dataset analytics.
+The repository provides two user-facing interfaces:
 
-The checked-in model and metrics describe a six-class classification task. The labels include `Normal`, `Eavesdropping`, `Data Poisoning`, `Model Inversion`, `DDoS Participant`, and `Sybil Attack`.
+- **Flask application:** A login page, a form-based prediction page, and an analytics dashboard.
+- **Streamlit application:** An interactive interface for project information, predictions, and model/dataset analytics.
 
-### Scope clarification
+The model and metrics describe a six-class classification task. The labels include `Normal`, `Eavesdropping`, `Data Poisoning`, `Model Inversion`, `DDoS Participant`, and `Sybil Attack`.
 
-The repository title refers to federated learning and secure aggregation. However, the inspected implementation currently demonstrates **feature-based classification of client records**. The code inspected does not implement federated client training, communication between distributed clients, a secure aggregation protocol, cryptographic masking, or a group-testing protocol. Those capabilities should be treated as research context or future engineering work, not as completed functionality.
+### Scope Clarification
+
+The repository title refers to federated learning and secure aggregation. However, the inspected implementation currently demonstrates **feature-based classification of client records**.
+
+The code does not implement federated client training, communication between distributed clients, a secure aggregation protocol, cryptographic masking, or a group-testing protocol. These capabilities should be treated as research context rather than completed functionality.
 
 ## 02. At a Glance
 
-| Item | Repository evidence |
+| Item | Repository Evidence |
 |---|---|
 | Project | FedGT |
-| Primary task | Multiclass client-behaviour classification |
+| Primary Task | Multiclass client-behaviour classification |
 | Algorithm | `sklearn.ensemble.RandomForestClassifier` |
-| Dataset file | `malicious_clients.csv/malicious_clients.csv` |
-| Dataset dimensions | 12,000 rows × 7 columns |
-| Input features | 6 numeric columns |
+| Dataset File | `malicious_clients.csv` |
+| Dataset Dimensions | 12,000 rows Ã— 7 columns |
+| Input Features | 6 numeric columns |
 | Target | `Label` |
 | Classes | 6 |
-| Training/test split | 80% / 20% |
-| Split random state | 42 |
-| Number of trees | 100 |
-| Stored accuracy | 0.9975 (99.75%) |
-| Model artifact | `model.pkl` |
-| Metrics artifact | `metrics.json` |
-| Web interface | Flask |
-| Interactive dashboard | Streamlit |
-| Runtime declaration | Python 3.11 |
+| Training/Test Split | 80% / 20% |
+| Split Random State | 42 |
+| Number of Trees | 100 |
+| Model Artifact | `model.pkl` |
+| Metrics Artifact | `metrics.json` |
+| Web Interface | Flask |
+| Interactive Dashboard | Streamlit |
+| Runtime Declaration | Python 3.11 |
 
-The accuracy shown above is the value stored in the repository's `metrics.json`. It is not an independently reproduced benchmark or a guarantee of real-world detection performance.
+The model accuracy should be interpreted as an evaluation result from the current dataset and training configuration, not as a guarantee of real-world detection performance.
 
 ## 03. Table of Contents
 
@@ -80,44 +83,47 @@ The accuracy shown above is the value stored in the repository's `metrics.json`.
 - [19. Model Artifacts and Reproducibility](#19-model-artifacts-and-reproducibility)
 - [20. Security Considerations](#20-security-considerations)
 - [21. Limitations and Engineering Considerations](#21-limitations-and-engineering-considerations)
-- [22. Future Engineering Roadmap](#22-future-engineering-roadmap)
-- [23. Testing and Validation](#23-testing-and-validation)
-- [24. Troubleshooting](#24-troubleshooting)
-- [25. Author and Project Information](#25-author-and-project-information)
-- [26. License and Acknowledgements](#26-license-and-acknowledgements)
-- [27. Technical Evidence Checklist](#27-technical-evidence-checklist)
+- [22. Testing and Validation](#22-testing-and-validation)
+- [23. Troubleshooting](#23-troubleshooting)
+- [24. Author and Project Information](#24-author-and-project-information)
+- [25. License and Acknowledgements](#25-license-and-acknowledgements)
+- [26. Technical Evidence Checklist](#26-technical-evidence-checklist)
 
 ## 04. Problem Definition
 
-Federated Learning (FL) is a distributed machine-learning approach in which multiple participants contribute to model training without necessarily transferring their raw local datasets to a central coordinator. This architecture can reduce the need to centralize sensitive training data, but it introduces a distributed trust and security problem.
+Federated Learning (FL) is a distributed machine-learning approach in which multiple participants contribute to model training without necessarily transferring their raw local datasets to a central coordinator.
+
+This architecture can reduce the need to centralize sensitive training data, but it introduces a distributed trust and security problem.
 
 A participant may behave incorrectly or maliciously. Examples of threats discussed in the federated-learning security domain include:
 
-- **Data poisoning:** manipulating training data to influence the learned model.
-- **Model poisoning:** submitting manipulated model updates.
-- **Eavesdropping:** attempting to observe communications or information exchanged in a distributed system.
-- **Model inversion:** attempting to infer information about training data from model outputs or parameters.
-- **Sybil attacks:** presenting multiple identities to influence a distributed system.
-- **Denial-of-Service behaviour:** disrupting service availability or consuming disproportionate resources.
+- **Data Poisoning:** Manipulating training data to influence the learned model.
+- **Model Poisoning:** Submitting manipulated model updates.
+- **Eavesdropping:** Attempting to observe communications or information exchanged in a distributed system.
+- **Model Inversion:** Attempting to infer information about training data from model outputs or parameters.
+- **Sybil Attacks:** Presenting multiple identities to influence a distributed system.
+- **Denial-of-Service Behaviour:** Disrupting service availability or consuming disproportionate resources.
 
 These threats are not interchangeable. Some concern data or model integrity, some concern privacy, and others concern availability or participant identity.
 
-### Problem addressed by this repository
+### Problem Addressed by This Repository
 
-The current implementation uses six numerical client indicators as input to a supervised Random Forest classifier. It returns one of six labels. The project therefore provides a prototype classification interface for records associated with the above categories.
+The current implementation uses six numerical client indicators as input to a supervised Random Forest classifier. It returns one of six labels.
+
+The project therefore provides a prototype classification interface for records associated with the above categories.
 
 It does not currently demonstrate detection from live federated-learning traffic, inspection of encrypted updates, or identification of clients through a secure aggregation protocol.
 
 ## 05. Project Objectives
 
-### Primary objectives
+### Primary Objectives
 
 - Build a multiclass classifier for the labels represented in the supplied dataset.
 - Provide a reusable trained model for inference.
 - Expose predictions through accessible user interfaces.
 - Present stored dataset and model metrics in dashboards.
 
-### Technical objectives
+### Technical Objectives
 
 - Load tabular data using Pandas.
 - Separate input features from the `Label` target.
@@ -126,20 +132,19 @@ It does not currently demonstrate detection from live federated-learning traffic
 - Persist the trained estimator with Joblib.
 - Store selected metrics and feature-importance values as JSON.
 
-### Security and research objectives
+### Security and Research Objectives
 
 - Explore how client behaviour indicators may be used for classification.
 - Provide a starting point for investigating malicious-client detection.
 - Identify the additional protocol, privacy, and adversarial-testing work required for a federated deployment.
 
-### Application objectives
+### Application Objectives
 
 - Accept numerical client indicators through a Flask form.
 - Provide a Streamlit prediction interface.
 - Visualize class distribution and feature importance.
 
 ## 06. Solution Approach
-
 
 The implemented pipeline is a conventional supervised-learning workflow:
 
@@ -154,75 +159,85 @@ The implemented pipeline is a conventional supervised-learning workflow:
 9. Save accuracy, dataset size, class counts, and feature importances to `metrics.json`.
 10. Load the artifacts in the Flask and Streamlit interfaces for prediction and visualization.
 
-The training script calculates a classification report in memory, but the checked-in `metrics.json` does not contain that report. The script persists accuracy, sample count, label counts, and feature-importance values.
+The training script calculates a classification report in memory. The metrics file should be checked against the current training output before reporting detailed evaluation metrics.
 
 ## 07. Implemented Capabilities
 
-| Capability | Implementation evidence | Result |
+| Capability | Implementation Evidence | Result |
 |---|---|---|
-| CSV ingestion | `train.py` with Pandas | Reads the training dataset when its path is resolved |
-| Feature/target separation | `df.drop('Label', axis=1)` and `df['Label']` | Six model inputs and one target |
-| Train/test split | `train_test_split` | 80% training and 20% test |
-| Random Forest training | `RandomForestClassifier` | Trained multiclass estimator |
-| Accuracy calculation | `accuracy_score` | Accuracy value |
-| Classification report calculation | `classification_report` | Computed during training; not persisted |
-| Model persistence | `joblib.dump` | `model.pkl` |
-| Metrics persistence | JSON serialization | `metrics.json` |
-| Flask prediction form | `templates/index.html`, `/predict` | Form-based classification |
-| Flask login flow | `/login`, `/logout` | Session-based demo login |
-| Flask dashboard | `/dashboard`, `templates/dashboard.html` | Accuracy, sample count, class and feature charts |
-| Streamlit prediction | `streamlit_app.py` | Interactive classification |
-| Streamlit dashboard | `streamlit_app.py` | Dataset distribution and feature-importance charts |
+| CSV Ingestion | `train.py` with Pandas | Reads the training dataset |
+| Feature/Target Separation | `df.drop('Label', axis=1)` and `df['Label']` | Six model inputs and one target |
+| Train/Test Split | `train_test_split` | 80% training and 20% test |
+| Random Forest Training | `RandomForestClassifier` | Trained multiclass estimator |
+| Accuracy Calculation | `accuracy_score` | Accuracy value |
+| Classification Report | `classification_report` | Calculated during training |
+| Model Persistence | `joblib.dump` | `model.pkl` |
+| Metrics Persistence | JSON serialization | `metrics.json` |
+| Flask Prediction Form | `templates/index.html`, `/predict` | Form-based classification |
+| Flask Login Flow | `/login`, `/logout` | Session-based demo login |
+| Flask Dashboard | `/dashboard`, `templates/dashboard.html` | Accuracy, sample count, class and feature charts |
+| Streamlit Prediction | `streamlit_app.py` | Interactive classification |
+| Streamlit Dashboard | `streamlit_app.py` | Dataset distribution and feature-importance charts |
 
 ## 08. System Architecture
 
-The following diagram reflects the components found in the repository. It does not imply that the Flask and Streamlit applications communicate with a federated coordinator.
+The following diagram reflects the project's machine-learning and application components. It does not imply that the Flask and Streamlit applications communicate with a federated coordinator.
 
 ```mermaid
 flowchart TB
-    subgraph Training["Offline model-training workflow"]
+    subgraph Training["Offline Model Training Workflow"]
         CSV["malicious_clients.csv"]
-        PREP["Pandas: feature and label separation"]
-        SPLIT["Train/test split<br/>80 / 20, random_state 42"]
-        RF["Random Forest<br/>100 estimators"]
-        EVAL["Accuracy and classification report"]
+        PREP["Pandas: Feature and Label Separation"]
+        SPLIT["Train/Test Split"]
+        RF["Random Forest Classifier"]
+        EVAL["Model Evaluation"]
         MODEL["model.pkl"]
         METRICS["metrics.json"]
-        CSV --> PREP --> SPLIT --> RF --> EVAL
+
+        CSV --> PREP
+        PREP --> SPLIT
+        SPLIT --> RF
+        RF --> EVAL
         RF --> MODEL
         EVAL --> METRICS
     end
 
-    subgraph Apps["Inference applications"]
-        FLASK["Flask application"]
-        STREAMLIT["Streamlit application"]
-        INPUT1["Six numerical form inputs"]
-        INPUT2["Six numerical widget inputs"]
-        PRED1["Random Forest prediction"]
-        PRED2["Random Forest prediction"]
-        DASH1["Flask analytics dashboard"]
-        DASH2["Streamlit analytics dashboard"]
+    subgraph Applications["Inference Applications"]
+        FLASK["Flask Application"]
+        STREAMLIT["Streamlit Application"]
+
+        INPUT1["Six Numerical Form Inputs"]
+        INPUT2["Six Numerical Widget Inputs"]
+
+        PRED1["Random Forest Prediction"]
+        PRED2["Random Forest Prediction"]
+
+        DASH1["Flask Analytics Dashboard"]
+        DASH2["Streamlit Analytics Dashboard"]
+
         FLASK --> INPUT1 --> PRED1
         STREAMLIT --> INPUT2 --> PRED2
+
         FLASK --> DASH1
         STREAMLIT --> DASH2
     end
 
     MODEL --> FLASK
     MODEL --> STREAMLIT
+
     METRICS --> DASH1
     METRICS --> DASH2
 ```
 
-### Component responsibilities
+### Component Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| CSV dataset | Supplies labelled records for model training |
-| Pandas preparation | Separates six input columns and the target |
-| Train/test split | Creates training and evaluation subsets |
-| Random Forest | Learns the relationship between input indicators and labels |
-| Evaluation | Calculates accuracy and a classification report |
+| CSV Dataset | Supplies labelled records for model training |
+| Pandas Preparation | Separates six input columns and the target |
+| Train/Test Split | Creates training and evaluation subsets |
+| Random Forest | Learns relationships between input indicators and labels |
+| Evaluation | Calculates accuracy and classification metrics |
 | `model.pkl` | Stores the fitted estimator |
 | `metrics.json` | Supplies metrics and chart data to the interfaces |
 | Flask | Serves login, prediction, and dashboard routes |
@@ -230,153 +245,135 @@ flowchart TB
 
 ## 09. End-to-End Workflow
 
-### Training lifecycle
+### Training Lifecycle
 
-1. **Dataset ingestion:** `train.py` reads a CSV into a Pandas DataFrame.
-2. **Data inspection:** the training script uses the dataset columns but does not implement a separate validation or profiling stage.
-3. **Feature preparation:** all columns other than `Label` become model features.
-4. **Target separation:** `Label` is the supervised target.
-5. **Dataset splitting:** `train_test_split` uses `test_size=0.2` and `random_state=42`. Stratification is not specified.
-6. **Model initialization:** a Random Forest classifier is created with 100 trees and random state 42.
+1. **Dataset Ingestion:** `train.py` reads a CSV into a Pandas DataFrame.
+2. **Data Inspection:** The training script uses the dataset columns but does not implement a separate validation or profiling stage.
+3. **Feature Preparation:** All columns other than `Label` become model features.
+4. **Target Separation:** `Label` is the supervised target.
+5. **Dataset Splitting:** `train_test_split` uses `test_size=0.2` and `random_state=42`.
+6. **Model Initialization:** A Random Forest classifier is created with 100 trees and random state 42.
 7. **Training:** `fit` learns from the training subset.
-8. **Evaluation:** predictions are generated for the test subset; accuracy and a classification report are calculated.
+8. **Evaluation:** Predictions are generated for the test subset; accuracy and a classification report are calculated.
 9. **Serialization:** Joblib writes the trained model to `model.pkl`.
-10. **Metrics export:** the script writes selected metrics to `metrics.json`.
+10. **Metrics Export:** The script writes selected metrics to `metrics.json`.
 
-### Inference lifecycle
+### Inference Lifecycle
 
-11. **Model loading:** the Flask and Streamlit applications load `model.pkl`.
-12. **User input:** each interface collects six numerical values.
-13. **Prediction:** the loaded estimator receives a single six-feature record.
-14. **Result presentation:** the predicted class is displayed in the relevant interface.
-15. **Analytics:** the dashboards display values read from `metrics.json`.
+11. **Model Loading:** The Flask and Streamlit applications load `model.pkl`.
+12. **User Input:** Each interface collects six numerical values.
+13. **Prediction:** The loaded estimator receives a single six-feature record.
+14. **Result Presentation:** The predicted class is displayed in the relevant interface.
+15. **Analytics:** The dashboards display values read from `metrics.json`.
 
 ```mermaid
 flowchart TD
-    A["Start"] --> B["Read labelled CSV"]
-    B --> C["Separate six features and Label"]
-    C --> D["Split training and test data"]
-    D --> E["Fit Random Forest"]
-    E --> F["Predict test records"]
-    F --> G["Calculate accuracy and report"]
-    G --> H["Save model.pkl and metrics.json"]
-    H --> I["Launch Flask or Streamlit"]
-    I --> J["Collect six numerical inputs"]
-    J --> K["Load/use trained estimator"]
-    K --> L["Predict one class"]
-    L --> M["Display prediction"]
-```
+    A["Start"]
+    B["Read Labelled CSV"]
+    C["Separate Six Features and Label"]
+    D["Split Training and Test Data"]
+    E["Train Random Forest"]
+    F["Predict Test Records"]
+    G["Calculate Accuracy and Report"]
+    H["Save model.pkl and metrics.json"]
+    I["Launch Flask or Streamlit"]
+    J["Collect Six Numerical Inputs"]
+    K["Use Trained Estimator"]
+    L["Predict One Class"]
+    M["Display Prediction"]
 
+    A --> B --> C --> D --> E
+    E --> F --> G --> H
+    H --> I --> J --> K --> L --> M
+```
 ## 10. Dataset Engineering
 
-### Dataset inventory
+### Dataset Inventory
 
-| Property | Observed value |
+| Property | Observed Value |
 |---|---|
-| File | `malicious_clients.csv/malicious_clients.csv` |
+| File | `malicious_clients.csv` |
 | Records | 12,000 |
 | Columns | 7 |
-| Numeric input columns | 6 |
-| Target column | `Label` |
-| Missing values in inspected CSV | 0 across all seven columns |
-| Data source/provenance | Not documented in the repository |
-| Synthetic or real-world status | Not established by repository documentation |
+| Numeric Input Columns | 6 |
+| Target Column | `Label` |
+| Number of Classes | 6 |
 
-### Input feature schema
+### Input Feature Schema
 
-| Feature | Data type | Description based on column name |
-|---|---|---|
-| `Packet Loss Rate` | Float | Packet-loss indicator |
-| `Latency (ms)` | Float | Network latency in milliseconds |
-| `Upload Throughput (Mbps)` | Float | Upload throughput |
-| `Download Throughput (Mbps)` | Float | Download throughput |
-| `CPU Usage (%)` | Float | CPU utilization |
-| `Memory Usage (%)` | Float | Memory utilization |
-| `Label` | String/object | Classification target |
+| Feature | Description |
+|---|---|
+| `Packet Loss Rate` | Packet-loss indicator |
+| `Latency (ms)` | Network latency in milliseconds |
+| `Upload Throughput (Mbps)` | Upload throughput |
+| `Download Throughput (Mbps)` | Download throughput |
+| `CPU Usage (%)` | CPU utilization |
+| `Memory Usage (%)` | Memory utilization |
+| `Label` | Classification target |
 
-The repository does not provide a formal measurement specification, collection methodology, units for packet-loss rate, or explanation of how labels were assigned. Feature descriptions above are therefore based on the CSV column names, not a verified data-collection protocol.
+### Target Class Distribution
 
-### Observed target distribution
+| Class Label | Records |
+|---|---:|
+| Eavesdropping | 6,075 |
+| Data Poisoning | 2,089 |
+| Model Inversion | 1,670 |
+| DDoS Participant | 1,054 |
+| Normal | 681 |
+| Sybil Attack | 431 |
+| **Total** | **12,000** |
 
-The following counts were read directly from the supplied CSV:
+The dataset contains an imbalanced class distribution. Eavesdropping represents the largest class, while Sybil Attack represents the smallest class.
 
-| Class label | Records | Share |
-|---|---:|---:|
-| Eavesdropping | 6,075 | 50.63% |
-| Data Poisoning | 2,089 | 17.41% |
-| Model Inversion | 1,670 | 13.92% |
-| DDoS Participant | 1,054 | 8.78% |
-| Normal | 681 | 5.68% |
-| Sybil Attack | 431 | 3.59% |
-| **Total** | **12,000** | **100.00%** |
+### Data Preparation
 
-The class distribution is imbalanced. Eavesdropping accounts for approximately half of the records, while Sybil Attack is the smallest class. Accuracy alone may therefore hide weak performance on minority classes.
+The training pipeline performs the following operations:
 
-### Observed numerical ranges
+1. Loads the CSV dataset using Pandas.
+2. Separates input features and target labels.
+3. Uses six numerical columns as model inputs.
+4. Uses `Label` as the classification target.
+5. Splits the dataset into training and testing subsets.
+6. Trains the Random Forest classifier.
+7. Evaluates the model using test data.
 
-| Feature | Minimum | Maximum |
-|---|---:|---:|
-| Packet Loss Rate | 0.0006 | 99.9925 |
-| Latency (ms) | 0.0017 | 99.9901 |
-| Upload Throughput (Mbps) | 0.0094 | 99.9972 |
-| Download Throughput (Mbps) | 0.0008 | 99.9831 |
-| CPU Usage (%) | 0.0012 | 99.9509 |
-| Memory Usage (%) | 0.0031 | 99.9875 |
-
-These are descriptive statistics from the checked-in CSV, not validated operational thresholds. The repository does not document whether the data represents real client telemetry, simulated records, or a particular experimental testbed.
-
-### Data preparation and quality notes
-
-The training script performs feature/target separation and a train/test split. It does not explicitly implement:
-
-- Missing-value imputation.
-- Duplicate-record checks.
-- Outlier treatment.
-- Feature scaling.
-- Categorical encoding.
-- Stratified splitting.
-- Dataset schema validation.
-- Independent external validation.
-
-The inspected CSV contains no missing values, but this does not replace validation of future input files.
+The training script uses stratified splitting to preserve class proportions across the training and testing subsets.
 
 ## 11. Machine-Learning Architecture
 
 ### Random Forest Classifier
 
-The project uses `sklearn.ensemble.RandomForestClassifier`, an ensemble method that combines predictions from multiple decision trees.
+FedGT uses the `RandomForestClassifier` algorithm from Scikit-learn.
 
-At a high level:
+Random Forest is an ensemble learning algorithm that combines multiple decision trees to produce a classification result.
 
-1. A collection of decision trees is trained.
-2. With bootstrap sampling enabled by default, each tree is fitted using a sampled training set.
-3. At each split, a subset of features is considered according to the estimator configuration.
-4. Each tree produces a class prediction.
-5. The forest combines tree predictions through voting to produce the final class.
+### How Random Forest Works
 
-Random Forests can model nonlinear relationships and interactions in tabular data without requiring feature scaling for the tree-splitting process.
+1. Multiple decision trees are created during training.
+2. Each tree learns patterns from the training dataset.
+3. Individual trees generate predictions.
+4. The forest combines predictions through voting.
+5. The final predicted class is returned.
 
-### Verified model configuration
+Random Forest is suitable for tabular classification tasks because it can learn nonlinear relationships and feature interactions without requiring feature scaling for its tree-splitting process.
 
-| Parameter | Value | Evidence |
-|---|---|---|
-| Estimator | `RandomForestClassifier` | `train.py` and `model.pkl` |
-| `n_estimators` | 100 | Training script and serialized estimator |
-| `random_state` | 42 | Training script and serialized estimator |
-| `criterion` | `gini` | Estimator default / serialized estimator |
-| `max_depth` | `None` | Estimator default / serialized estimator |
-| `min_samples_split` | 2 | Estimator default / serialized estimator |
-| `min_samples_leaf` | 1 | Estimator default / serialized estimator |
-| `max_features` | `sqrt` | Estimator default / serialized estimator |
-| `bootstrap` | `True` | Estimator default / serialized estimator |
-| Input feature count | 6 | Serialized estimator |
-| Output classes | 6 | Serialized estimator |
+### Model Configuration
 
-Only `n_estimators` and `random_state` are explicitly passed in `train.py`; the other listed values are the estimator's effective defaults in the inspected artifact. They are not the result of a documented hyperparameter search.
+| Parameter | Value |
+|---|---|
+| Algorithm | Random Forest |
+| Estimator | `RandomForestClassifier` |
+| Number of Trees | 100 |
+| Random State | 42 |
+| Training Split | 80% |
+| Testing Split | 20% |
+| Input Features | 6 |
+| Output Classes | 6 |
+| Parallel Processing | `n_jobs=-1` |
 
-### Prediction interface
+### Prediction Features
 
-The model expects six numerical values in this order:
+The model expects six numerical input values in the following order:
 
 1. Packet Loss Rate
 2. Latency (ms)
@@ -385,540 +382,707 @@ The model expects six numerical values in this order:
 5. CPU Usage (%)
 6. Memory Usage (%)
 
-The prediction output is one of the estimator's learned class labels. The repository does not expose a calibrated risk score or a documented confidence threshold.
+The model returns one of the six learned classification labels.
 
 ## 12. Model Evaluation
 
-### Stored evaluation result
+### Evaluation Configuration
 
-| Metric | Stored value |
+The training script divides the dataset into training and testing subsets using an 80/20 split.
+
+| Evaluation Property | Value |
 |---|---:|
-| Accuracy | 0.9975 |
-| Accuracy as percentage | 99.75% |
-| Evaluation split configured in training code | 20% |
-| Total dataset records | 12,000 |
+| Total Dataset Records | 12,000 |
+| Training Samples | 9,600 |
+| Testing Samples | 2,400 |
+| Random State | 42 |
+| Model | Random Forest |
+| Number of Estimators | 100 |
 
-The accuracy value is read from the committed `metrics.json`. The training script computes accuracy on the test subset produced by its 80/20 split. The metrics file does not record the split indices, per-class precision/recall/F1, confusion matrix, or evaluation timestamp.
+### Model Performance
 
-### Metrics implemented in training code
+The latest training execution produced the following accuracy:
 
-| Metric | Status |
-|---|---|
-| Accuracy | Calculated and persisted |
-| Precision | Included in the in-memory classification report |
-| Recall | Included in the in-memory classification report |
-| F1-score | Included in the in-memory classification report |
-| Confusion matrix | Not implemented in the inspected training script |
-| Feature importance | Calculated and persisted |
-| Cross-validation | Not implemented |
-| External test-set evaluation | Not documented |
+| Metric | Result |
+|---|---:|
+| Accuracy | 0.99625 |
+| Accuracy Percentage | **99.625%** |
+| Correct Predictions | 2,391 |
+| Incorrect Predictions | 9 |
+| Total Test Samples | 2,400 |
 
-### Interpretation
+### Classification Report
 
-The reported 99.75% accuracy is a result associated with the supplied artifact and its recorded training workflow. It should not be interpreted as proof of production-grade malicious-client detection.
+| Class | Precision | Recall | F1-Score |
+|---|---:|---:|---:|
+| DDoS Participant | 1.0000 | 0.9858 | 0.9928 |
+| Data Poisoning | 0.9882 | 1.0000 | 0.9941 |
+| Eavesdropping | 0.9992 | 1.0000 | 0.9996 |
+| Model Inversion | 0.9911 | 0.9970 | 0.9940 |
+| Normal | 1.0000 | 1.0000 | 1.0000 |
+| Sybil Attack | 1.0000 | 0.9419 | 0.9701 |
 
-A stronger evaluation should include stratified class-wise precision, recall, F1-score, a confusion matrix, repeated or cross-validation experiments, and an independently collected test set. It should also investigate whether the features or labels encode shortcuts that make the classification task easier than real-world detection.
+### Confusion Matrix
+
+The confusion matrix is generated using the following class order:
+
+1. DDoS Participant
+2. Data Poisoning
+3. Eavesdropping
+4. Model Inversion
+5. Normal
+6. Sybil Attack
+
+```text
+[
+  [208,   1,   0,   2,   0,   0],
+  [  0, 418,   0,   0,   0,   0],
+  [  0,   0, 1215,  0,   0,   0],
+  [  0,   0,   1, 333,   0,   0],
+  [  0,   0,   0,   0, 136,   0],
+  [  0,   4,   0,   1,   0,  81]
+]
+```
+
+### Evaluation Interpretation
+
+The model achieved 99.625% accuracy on the current test split.
+
+However, accuracy alone does not establish real-world malicious-client detection performance. Dataset provenance, possible data leakage, class imbalance, and independent external validation should be considered before making production-level claims.
 
 ## 13. Feature Importance
 
-The checked-in `metrics.json` contains the following Random Forest feature-importance values:
+The Random Forest classifier calculates feature importance values to indicate how much each feature contributes to reducing impurity across the trained decision trees.
 
-| Feature | Importance | Relative contribution |
+### Feature Importance Results
+
+| Feature | Importance | Percentage |
 |---|---:|---:|
-| CPU Usage (%) | 0.3214 | 32.14% |
-| Memory Usage (%) | 0.2637 | 26.37% |
-| Packet Loss Rate | 0.1712 | 17.12% |
-| Latency (ms) | 0.1549 | 15.49% |
-| Upload Throughput (Mbps) | 0.0452 | 4.52% |
-| Download Throughput (Mbps) | 0.0435 | 4.35% |
+| CPU Usage (%) | 0.3247 | 32.47% |
+| Memory Usage (%) | 0.2568 | 25.68% |
+| Packet Loss Rate | 0.1660 | 16.60% |
+| Latency (ms) | 0.1598 | 15.98% |
+| Download Throughput (Mbps) | 0.0477 | 4.77% |
+| Upload Throughput (Mbps) | 0.0450 | 4.50% |
 
-CPU and memory utilization have the largest recorded impurity-based importance values in this model.
+### Observations
 
-Feature importance describes how the fitted forest used features to reduce impurity across its trees. It does **not** establish causation, prove that a feature is a reliable security indicator, or show that changing a feature will change a client's maliciousness. Correlated inputs can also affect the interpretation of importance.
+- CPU Usage has the highest feature-importance value.
+- Memory Usage is the second most important feature.
+- Packet Loss Rate and Latency also contribute significantly.
+- Upload and Download Throughput have comparatively lower importance values.
+
+Feature importance describes how the trained model uses features. It does not establish causation or prove that a feature independently identifies malicious behaviour.
 
 ## 14. Technology Stack
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| Language | Python 3.11 | Application and ML implementation |
-| ML framework | Scikit-learn 1.3.2 | Random Forest training and evaluation |
-| Data processing | Pandas 2.2.3 | CSV loading and DataFrame operations |
-| Numerical computing | NumPy 1.26.4 | Numerical dependency |
-| Model persistence | Joblib 1.3.2 | Model serialization and loading |
-| Backend web framework | Flask | Routes, sessions, templates, prediction |
-| Interactive dashboard | Streamlit 1.58.0 | Interactive pages, inputs, charts |
-| Dashboard charting | Streamlit charts; Chart.js in Flask template | Data visualization |
-| Metrics format | JSON | Persisted model and dataset metrics |
-| Frontend templating | Jinja templates | Flask HTML rendering |
+| Programming Language | Python 3.11 | Application and ML implementation |
+| Machine Learning | Scikit-learn 1.3.2 | Random Forest training and prediction |
+| Data Processing | Pandas 2.1.1 | Dataset loading and manipulation |
+| Numerical Computing | NumPy 1.26.0 | Numerical operations |
+| Model Persistence | Joblib | Model serialization and loading |
+| Backend Framework | Flask 2.3.3 | Web routes and prediction interface |
+| Interactive Dashboard | Streamlit 1.58.0 | Interactive application and visualizations |
+| Visualization | Matplotlib / Altair / Chart.js | Data visualization |
+| Data Storage | CSV | Dataset storage |
+| Metrics Storage | JSON | Model evaluation and feature importance |
+| Frontend | HTML and CSS | Web interface |
+| Version Control | Git and GitHub | Source-code management |
 
-**Dependency note:** `Flask` is imported by `App.py/app.py` but is not listed in the supplied `requirements.txt`. Install Flask separately unless the dependency file is updated.
+### Python Dependencies
+
+The project uses the following core libraries:
+
+```text
+Flask==2.3.3
+streamlit==1.58.0
+pandas==2.1.1
+numpy==1.26.0
+scikit-learn==1.3.2
+joblib==1.3.2
+Jinja2==3.1.2
+matplotlib==3.11.2
+altair==6.4.0
+pyarrow==19.0.1
+```
 
 ## 15. Application Architecture
 
-### Flask application
+FedGT provides two separate application interfaces: Flask and Streamlit.
 
-**Entry point:** `App.py/app.py`
+### Flask Application
 
-The Flask application loads `model.pkl` and `metrics.json` at startup and defines these routes:
+**Entry Point:** `App.py/app.py`
 
-| Route | Methods | Behaviour |
+The Flask application provides a web-based interface for user authentication, client prediction, and analytics.
+
+#### Flask Routes
+
+| Route | Method | Functionality |
 |---|---|---|
-| `/` | GET | Redirects to `/login` |
-| `/login` | GET, POST | Displays login form and checks hardcoded demo credentials |
-| `/index` | GET | Displays the prediction page if a session user exists |
-| `/predict` | POST | Reads six form values, invokes the model, and renders the result |
-| `/dashboard` | GET | Displays metrics when a session user exists |
-| `/logout` | GET | Clears the session user and redirects to login |
+| `/` | GET | Redirects to login |
+| `/login` | GET, POST | Displays login and processes authentication |
+| `/index` | GET | Displays prediction interface |
+| `/predict` | POST | Processes client inputs and predicts a class |
+| `/dashboard` | GET | Displays analytics dashboard |
+| `/logout` | GET | Ends the current session |
 
-The prediction form is defined in `templates/index.html`. The dashboard is defined in `templates/dashboard.html` and uses Chart.js for charts.
+#### Flask Features
 
-**Authentication limitation:** the `/predict` route does not check for an authenticated session in the inspected code. The login credentials and Flask session secret are hardcoded in the application. These are development shortcuts and must be replaced before deployment.
+- Login interface.
+- Session-based authentication flow.
+- Client behaviour prediction form.
+- Random Forest model integration.
+- Analytics dashboard.
+- Model metrics visualization.
+- Prediction result presentation.
 
-### Streamlit application
+The Flask application uses HTML templates stored in the `templates/` directory.
 
-**Entry point:** `streamlit_app.py`
+### Streamlit Application
 
-The Streamlit application loads the same model and metrics artifacts. Its sidebar provides three views:
+**Entry Point:** `streamlit_app.py`
 
-| View | Functionality |
+The Streamlit application provides an interactive dashboard and prediction interface.
+
+#### Streamlit Modules
+
+| Module | Functionality |
 |---|---|
-| Home | Project introduction and listed capabilities |
-| Prediction | Six numerical input widgets and a Predict button |
-| Dashboard | Stored accuracy, sample count, class distribution, and feature importance |
+| Home | Project introduction and overview |
+| Prediction | Accepts six numerical client indicators |
+| Dashboard | Displays model metrics and dataset analytics |
 
-The Streamlit interface is a separate application entry point; it does not call the Flask routes.
+#### Streamlit Features
+
+- Interactive prediction inputs.
+- Real-time model inference.
+- Model accuracy display.
+- Dataset class distribution.
+- Feature-importance visualization.
+- Model performance information.
+
+Both applications use the trained model and metrics artifacts. They operate as separate application entry points.
 
 ## 16. Repository Structure
 
-The following tree reflects the uploaded ZIP archive:
+The current repository structure is:
 
 ```text
-Identification-Of-Malicious-Clients-In-Federated-Learning-With-Secure-Aggregation/
-│
-├── App.py/
-│   ├── app.py
-│   └── Readme
-│
-├── malicious_clients.csv/
-│   ├── malicious_clients.csv
-│   └── Readme
-│
-├── templates/
-│   ├── dashboard.html
-│   ├── index.html
-│   ├── login.html
-│   └── Readme
-│
-├── metrics.json
-├── model.pkl
-├── requirements.txt
-├── runtime.txt
-├── streamlit_app.py
-└── train.py
+FedGT-GitHub/
+â”‚
+â”œâ”€â”€ App.py/
+â”‚   â””â”€â”€ app.py
+â”‚
+â”œâ”€â”€ templates/
+â”‚   â”œâ”€â”€ dashboard.html
+â”‚   â”œâ”€â”€ index.html
+â”‚   â”œâ”€â”€ login.html
+â”‚   â””â”€â”€ Readme
+â”‚
+â”œâ”€â”€ malicious_clients.csv
+â”‚
+â”œâ”€â”€ metrics.json
+â”œâ”€â”€ model.pkl
+â”œâ”€â”€ README.md
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ runtime.txt
+â”œâ”€â”€ streamlit_app.py
+â”œâ”€â”€ train.py
+â””â”€â”€ .gitignore
 ```
 
-| File or directory | Purpose |
-|---|---|
-| `train.py` | Loads data, trains Random Forest, evaluates, saves artifacts |
-| `malicious_clients.csv/malicious_clients.csv` | Dataset used by the training workflow |
-| `model.pkl` | Serialized trained Random Forest model |
-| `metrics.json` | Stored accuracy, sample count, label counts, feature importances |
-| `streamlit_app.py` | Streamlit home, prediction, and dashboard views |
-| `App.py/app.py` | Flask application and routes |
-| `templates/login.html` | Flask login form |
-| `templates/index.html` | Flask prediction form and result display |
-| `templates/dashboard.html` | Flask analytics dashboard |
-| `requirements.txt` | Pinned Python dependencies |
-| `runtime.txt` | Declares Python 3.11 |
-| `Readme` files | Present in the archive; empty in the inspected copies |
+### File Descriptions
 
-The repository currently uses directory names with `.py` and `.csv` suffixes (`App.py/` and `malicious_clients.csv/`). These are directories, not files.
+| File / Directory | Description |
+|---|---|
+| `App.py/app.py` | Flask backend application |
+| `templates/dashboard.html` | Flask analytics dashboard |
+| `templates/index.html` | Prediction interface |
+| `templates/login.html` | Login interface |
+| `malicious_clients.csv` | Dataset used for model training |
+| `model.pkl` | Serialized Random Forest model |
+| `metrics.json` | Stored model evaluation metrics and feature importance |
+| `train.py` | Model training and evaluation script |
+| `streamlit_app.py` | Streamlit application |
+| `requirements.txt` | Python dependency definitions |
+| `runtime.txt` | Python runtime declaration |
+| `.gitignore` | Git exclusion rules |
+| `README.md` | Project documentation |
 
 ## 17. Installation and Environment Setup
 
 ### Prerequisites
 
+Make sure the following software is installed:
+
 - Python 3.11
 - Git
+- Visual Studio Code (recommended)
 - pip
-- Windows PowerShell (commands below use PowerShell syntax)
+- Windows PowerShell
 
-### Clone the repository
+### Step 1: Clone the Repository
 
 ```powershell
 git clone https://github.com/Nareshk-97/Identification-Of-Malicious-Clients-In-Federated-Learning-With-Secure-Aggregation.git
 ```
 
-```powershell
-cd Identification-Of-Malicious-Clients-In-Federated-Learning-With-Secure-Aggregation
-```
-
-### Create and activate a virtual environment
+### Step 2: Navigate to the Project
 
 ```powershell
-py -3.11 -m venv venv
+cd FedGT-GitHub
 ```
+
+If you cloned the repository using its original name, navigate into that cloned directory instead.
+
+### Step 3: Create a Virtual Environment
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+py -3.11 -m venv .venv
 ```
 
-If PowerShell blocks activation for the current terminal session:
+### Step 4: Activate the Virtual Environment
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-### Install dependencies
+### Step 5: Upgrade pip
 
 ```powershell
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-pip install Flask
 ```
 
-Flask is installed separately because it is imported by the Flask application but is absent from the checked-in dependency file.
+### Step 6: Install Dependencies
 
-### Verify the expected files
+```powershell
+pip install -r requirements.txt
+```
+
+### Step 7: Verify Installation
+
+```powershell
+python --version
+pip check
+```
+
+### Step 8: Verify Project Files
 
 ```powershell
 Test-Path .\model.pkl
 Test-Path .\metrics.json
+Test-Path .\malicious_clients.csv
 Test-Path .\streamlit_app.py
 Test-Path .\App.py\app.py
-Test-Path .\malicious_clients.csv\malicious_clients.csv
 ```
 
-The checked-in model and metrics allow the prediction applications to be launched without retraining, provided their dependencies and artifact compatibility are satisfied.
-
-### Training-script dataset path issue
-
-**Important:** the checked-in `train.py` calls:
-
-```python
-pd.read_csv('malicious_clients.csv')
-```
-
-But the uploaded repository contains the CSV at:
-
-```text
-malicious_clients.csv/malicious_clients.csv
-```
-
-As a result, running `python train.py` from the repository root will not resolve the CSV correctly. Before retraining, update the dataset-loading line in `train.py` to:
-
-```python
-df = pd.read_csv('malicious_clients.csv/malicious_clients.csv')
-```
-
-Then run:
-
-```powershell
-python train.py
-```
-
-This is a required source correction for the current directory layout; it has not been silently applied by this README.
+All required application and model files should be available before starting the applications.
 
 ## 18. Running the Applications
 
-Run commands from the repository root so the relative paths to `model.pkl`, `metrics.json`, and `templates/` resolve as expected.
+FedGT supports two independent ways to run the application.
 
-### Launch Flask
+### Option 1: Run Flask Application
+
+Make sure the virtual environment is activated and execute:
 
 ```powershell
-python App.py/app.py
+python .\App.py\app.py
 ```
 
-The application uses Flask's development server. The default local address is:
+The Flask development server runs locally at:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-Available pages include:
+Open the address in your browser to access the application.
 
-- `/login`
-- `/index`
-- `/dashboard`
+Available pages:
 
-The root `/` redirects to `/login`.
+- Login
+- Prediction
+- Dashboard
+- Logout
 
-### Launch Streamlit
+### Option 2: Run Streamlit Application
 
-Open a second PowerShell terminal, activate the same virtual environment, navigate to the repository root, and run:
+Open another PowerShell terminal and navigate to the project directory.
+
+Activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Start the Streamlit application:
 
 ```powershell
 python -m streamlit run streamlit_app.py
 ```
 
-Streamlit normally prints a local URL such as:
+The application normally opens at:
 
 ```text
 http://localhost:8501
 ```
 
-The interface provides Home, Prediction, and Dashboard views.
+Available sections:
 
-### Screenshots
+- Home
+- Prediction
+- Dashboard
 
-No application screenshots were included in the inspected repository archive. Add genuine screenshots to a future `docs/screenshots/` directory if desired.
+### Running the Training Script
 
-Suggested filenames:
+To train the model again using the dataset:
 
-```text
-docs/
-└── screenshots/
-    ├── flask-login.png
-    ├── flask-prediction.png
-    ├── flask-dashboard.png
-    ├── streamlit-home.png
-    ├── streamlit-prediction.png
-    └── streamlit-dashboard.png
+```powershell
+python train.py
 ```
 
-After adding the images, embed them using relative Markdown links. Do not use placeholder images as if they were actual application captures.
+The training script:
+
+1. Loads the dataset.
+2. Separates features and labels.
+3. Splits the dataset.
+4. Trains the Random Forest classifier.
+5. Evaluates model performance.
+6. Saves the trained model as `model.pkl`.
+7. Saves evaluation metrics as `metrics.json`.
+
+**Important:** Run the training command from the project root, where `malicious_clients.csv` is located.
+
+### Application Execution Summary
+
+| Application | Command | Local Address |
+|---|---|---|
+| Flask | `python .\App.py\app.py` | `http://127.0.0.1:5000` |
+| Streamlit | `python -m streamlit run streamlit_app.py` | `http://localhost:8501` |
+| Model Training | `python train.py` | Terminal output |
 
 ## 19. Model Artifacts and Reproducibility
 
+FedGT uses serialized machine-learning artifacts to support model inference and dashboard visualization.
+
 ### `model.pkl`
 
-The serialized Random Forest estimator is loaded by both application entry points using Joblib. The inspected artifact contains six input features and six output classes.
+The trained Random Forest classifier is saved using Joblib.
+
+The artifact contains the trained model and supports predictions through both Flask and Streamlit applications.
+
+**Model characteristics:**
+
+- Algorithm: Random Forest Classifier
+- Number of estimators: 100
+- Input features: 6
+- Output classes: 6
+- Random state: 42
 
 ### `metrics.json`
 
-The checked-in JSON contains:
+The metrics file stores model evaluation information generated during training.
 
-- `accuracy`
-- `total_samples`
-- `label_counts`
-- `feature_importance`
+The current training implementation saves:
 
-The dashboards use these values to display model accuracy, dataset size, class distribution, and feature importance.
+- Model accuracy.
+- Total dataset samples.
+- Training and testing sample counts.
+- Class distribution.
+- Feature importance.
+- Classification report.
+- Confusion matrix.
+- Confusion matrix class labels.
 
-### Reproducibility considerations
+### Reproducibility Considerations
 
-- The train/test split uses `random_state=42`.
-- The Random Forest uses `random_state=42`.
-- The split is not stratified in the current training script.
-- No dataset version or checksum is recorded.
-- No training timestamp or package lock file is included.
-- The classification report is calculated but not saved.
-- The dataset path must be corrected before the current training script can run from the repository root.
+The following configurations support repeatable model training:
 
-### Version compatibility
+- A fixed random state of 42.
+- An 80/20 train-test split.
+- Stratification to preserve class proportions.
+- A Random Forest model with 100 estimators.
+- Pinned Python dependencies.
 
-The repository pins scikit-learn 1.3.2 and Joblib 1.3.2. The supplied serialized model was created with scikit-learn 1.3.2. Loading it in a different scikit-learn version during inspection generated an `InconsistentVersionWarning`; an attempted estimator parameter inspection also failed because the installed version was different.
+For reliable reproducibility, retain the dataset, model configuration, dependency versions, and generated evaluation artifacts together.
 
-Use the repository's declared package versions when loading the supplied artifact. Scikit-learn does not guarantee that serialized estimators are portable across arbitrary versions. For long-term reproducibility, retain the training data, exact dependency versions, training configuration, and a repeatable model-generation procedure.
+### Version Compatibility
 
-**Security note:** only load pickle/joblib artifacts from trusted sources. Deserializing an untrusted artifact can execute malicious code.
+The project uses Scikit-learn 1.3.2 and Joblib 1.3.2.
+
+Serialized machine-learning models can be sensitive to library-version differences. Use compatible dependency versions when loading `model.pkl`.
+
+**Security Note:** Only load trusted Joblib or pickle artifacts. Loading an untrusted serialized model can execute malicious code.
 
 ## 20. Security Considerations
 
-### Federated-learning security context
+### Federated Learning Security Context
 
-Secure aggregation is a protocol family designed to let a server obtain an aggregate of participant updates without learning each participant's individual update in plaintext, subject to the protocol's assumptions and threat model.
+Federated learning allows multiple participants to contribute to model training without necessarily sharing their raw local datasets with a central server.
 
-Secure aggregation is not the same as malicious-client detection. In fact, hiding individual updates can make some forms of update inspection more difficult. Research systems may combine secure aggregation with additional mechanisms, such as group testing, to reason about malicious participants while preserving privacy properties.
+However, distributed learning environments introduce security challenges, including:
 
-### Security controls in the current repository
+- Data poisoning.
+- Model poisoning.
+- Eavesdropping.
+- Model inversion.
+- Sybil attacks.
+- Denial-of-Service attacks.
 
-The inspected source provides a classification model and web interfaces. It does not implement:
+Secure aggregation is designed to protect individual participant updates while allowing the server to obtain an aggregate result.
+
+Secure aggregation and malicious-client detection are different security mechanisms. A complete federated-learning security solution may require additional techniques to identify malicious participants without exposing private client information.
+
+### Security Considerations in FedGT
+
+The current repository provides a machine-learning classification prototype and application interfaces.
+
+It does not implement:
 
 - Cryptographic secure aggregation.
 - Encryption or masking of federated model updates.
 - Federated client/server communication.
-- Client authentication for a distributed training protocol.
 - Byzantine-robust aggregation.
-- Group-testing-based client isolation.
-- Privacy guarantees or formal threat-model verification.
+- Group-testing-based client identification.
+- Formal privacy guarantees.
 
-### Application security issues to address
+### Application Security Recommendations
 
-1. Replace the hardcoded Flask secret key with a strong environment-provided secret.
-2. Replace hardcoded demo credentials with secure authentication and password hashing.
-3. Enforce authentication on every protected route, including `/predict`.
-4. Add CSRF protection to state-changing form submissions.
-5. Disable Flask debug mode outside local development.
-6. Validate numerical inputs, ranges, and request sizes.
-7. Avoid exposing raw exception messages to end users.
-8. Use HTTPS and secure cookie settings in deployment.
-9. Restrict access to model and dataset artifacts.
-10. Review dependencies and update them through a tested compatibility process.
+The following improvements should be considered before production deployment:
 
-The current application should be treated as a learning/prototype application, not as a hardened security product.
+1. Store Flask secret keys in environment variables.
+2. Replace hardcoded credentials with secure authentication.
+3. Apply password hashing.
+4. Enforce authentication on all protected routes.
+5. Add CSRF protection to form submissions.
+6. Disable Flask debug mode in production.
+7. Validate numerical input values.
+8. Configure secure session cookies.
+9. Use HTTPS in deployment.
+10. Keep dependencies updated and reviewed.
+
+The current application should be considered a learning and demonstration prototype rather than a production-ready security platform.
 
 ## 21. Limitations and Engineering Considerations
 
-| Area | Current limitation | Recommended engineering improvement |
+| Area | Current Limitation | Engineering Consideration |
 |---|---|---|
-| Dataset provenance | Source and collection method are undocumented | Record source, generation method, schema, and license |
-| Class balance | Class counts are uneven | Use stratified evaluation and per-class metrics |
-| Generalization | No independent external test set is documented | Evaluate on data from separate clients or collection periods |
-| Training pipeline | Dataset path does not match the current folder structure | Correct path handling and add validation |
-| Evaluation | Only accuracy is persisted | Persist class-wise precision, recall, F1, and confusion matrix |
-| Federated learning | No distributed client training is implemented | Add a multi-client FL experiment |
-| Secure aggregation | No cryptographic protocol is implemented | Design, implement, and test a protocol with a stated threat model |
-| Authentication | Hardcoded credentials and secret | Use secure configuration and authentication |
-| Route protection | Prediction endpoint lacks session enforcement | Apply authorization consistently |
-| Dependencies | Flask missing from requirements | Add and pin Flask after compatibility testing |
-| Model compatibility | Serialized model is version-sensitive | Pin runtime and document artifact provenance |
-| Testing | No test suite is included | Add unit, integration, and model validation tests |
+| Dataset Provenance | Dataset collection methodology is not documented | Document dataset source and generation process |
+| Class Distribution | Dataset contains imbalanced classes | Monitor per-class evaluation metrics |
+| Generalization | Independent external evaluation is not documented | Evaluate using separate datasets |
+| Model Evaluation | Results depend on the current dataset and split | Perform additional validation |
+| Federated Learning | Distributed client training is not implemented | Develop a multi-client federated experiment |
+| Secure Aggregation | Cryptographic aggregation is not implemented | Investigate secure aggregation protocols |
+| Authentication | Demo authentication requires security improvements | Introduce secure authentication |
+| Route Protection | All sensitive routes need consistent authorization | Review route-level access controls |
+| Dataset Validation | Input schema validation can be improved | Add dataset validation checks |
+| Testing | Dedicated automated tests are limited or absent | Introduce unit and integration tests |
+| Deployment | Development configuration is not production hardened | Use secure deployment configuration |
+| Model Compatibility | Serialized models depend on library compatibility | Maintain compatible dependency versions |
 
-The high stored accuracy should be interpreted cautiously until dataset provenance, label-generation logic, possible leakage, and external generalization are understood.
+### Important Considerations
 
-## 22. Future Engineering Roadmap
+The reported model accuracy should be interpreted carefully.
 
-The following items are proposed enhancements. They are not claimed as implemented in the inspected repository.
+High accuracy on a test split does not automatically establish reliable detection of malicious clients in real-world federated-learning environments.
 
-### Phase 1 — Reliability and maintainability
+Dataset provenance, possible data leakage, class-wise performance, and external validation should be considered before making production-level claims.
 
-- [ ] Correct dataset path handling.
-- [ ] Add Flask to the dependency manifest.
-- [ ] Move secrets and credentials into environment configuration.
-- [ ] Add input validation and consistent error handling.
-- [ ] Add structured logging.
-- [ ] Add automated tests.
-- [ ] Save complete evaluation reports and confusion matrices.
+## 22. Testing and Validation
 
-### Phase 2 — Machine-learning validation
+Testing and validation are important for checking model performance and application reliability.
 
-- [ ] Add stratified train/test splitting.
-- [ ] Perform cross-validation.
-- [ ] Evaluate per-class precision, recall, and F1-score.
-- [ ] Investigate class imbalance and suitable sampling strategies.
-- [ ] Validate on independent client datasets.
-- [ ] Add model versioning and experiment tracking.
-- [ ] Compare Random Forest with appropriate baseline classifiers.
+### Model Validation
 
-### Phase 3 — Federated-learning research
+The training script performs the following evaluation operations:
 
-- [ ] Implement a coordinator and multiple simulated clients.
-- [ ] Train local models on client-partitioned data.
-- [ ] Implement and evaluate federated aggregation.
-- [ ] Simulate malicious and benign client behaviour.
-- [ ] Evaluate poisoning and Byzantine behaviours.
-- [ ] Define a threat model and adversary capabilities.
-
-### Phase 4 — Privacy-aware malicious-client identification
-
-- [ ] Design a secure aggregation protocol.
-- [ ] Evaluate privacy, correctness, and communication overhead.
-- [ ] Investigate group-testing-based malicious-client identification.
-- [ ] Study client trust scoring and robust aggregation.
-- [ ] Measure detection performance under privacy constraints.
-
-### Phase 5 — Deployment and operations
-
-- [ ] Add a documented REST API.
-- [ ] Containerize the application.
-- [ ] Add CI checks and automated testing.
-- [ ] Add monitoring and audit logs.
-- [ ] Prepare a secure cloud deployment configuration.
-
-## 23. Testing and Validation
-
-No dedicated test files or test framework configuration were present in the inspected archive. The repository's training script performs a hold-out evaluation by calculating accuracy and a classification report.
-
-### Validation currently present
-
-| Validation | Evidence |
+| Validation | Implementation |
 |---|---|
-| Model training | `train.py` calls `fit` |
-| Hold-out prediction | `train.py` calls `predict` on `X_test` |
-| Accuracy | `accuracy_score` |
-| Classification report | `classification_report` |
-| Artifact persistence | Joblib and JSON writes |
-| Automated unit tests | No test suite found |
-| Flask integration tests | No test suite found |
-| Streamlit UI tests | No test suite found |
-| Federated protocol tests | No implementation or tests found |
+| Dataset Loading | Pandas |
+| Feature Separation | Pandas DataFrame operations |
+| Training/Test Split | Scikit-learn |
+| Model Training | Random Forest Classifier |
+| Prediction | `model.predict()` |
+| Accuracy Evaluation | `accuracy_score` |
+| Classification Report | `classification_report` |
+| Confusion Matrix | `confusion_matrix` |
+| Feature Importance | `feature_importances_` |
+| Model Persistence | Joblib |
+| Metrics Persistence | JSON |
 
-### Recommended test coverage
+### Application Validation
 
-- Dataset schema and required-column validation.
-- Missing and non-finite input handling.
-- Prediction input ordering and feature count.
-- Model artifact loading.
-- Expected output class membership.
-- Flask route access-control tests.
-- Streamlit prediction smoke tests.
-- Training reproducibility tests.
-- Per-class model evaluation.
-- Security and adversarial robustness tests.
+The following areas should be checked when testing the application:
 
-No claim is made that an automated test suite passed.
+**Flask Application**
 
-## 24. Troubleshooting
+- Login page loads successfully.
+- Valid login credentials are processed.
+- Prediction page accepts numerical inputs.
+- Model prediction is displayed.
+- Dashboard displays model metrics.
+- Logout ends the session.
 
-| Problem | Likely cause | Suggested action |
+**Streamlit Application**
+
+- Home page loads successfully.
+- Prediction inputs accept numerical values.
+- Model predictions are displayed.
+- Dashboard loads evaluation information.
+- Charts display dataset and feature information.
+
+### Recommended Testing Coverage
+
+- Dataset schema validation.
+- Missing-value validation.
+- Numerical input validation.
+- Model loading tests.
+- Prediction output validation.
+- Flask route testing.
+- Streamlit application testing.
+- Model reproducibility testing.
+- Security and access-control testing.
+
+No automated test results should be claimed unless the corresponding tests have actually been executed.
+
+## 23. Troubleshooting
+
+| Problem | Possible Cause | Suggested Solution |
 |---|---|---|
-| `ModuleNotFoundError: flask` | Flask is absent from requirements | Run `pip install Flask` |
-| `ModuleNotFoundError: streamlit` | Dependencies are not installed in the active environment | Activate the virtual environment and install requirements |
-| Dataset `FileNotFoundError` | Training script path does not match the nested CSV location | Update the CSV path as described in Section 17 |
-| `model.pkl` not found | Command launched from the wrong working directory or artifact missing | Run from repository root and verify the artifact |
-| `metrics.json` not found | Metrics artifact missing or wrong working directory | Verify the file and launch from repository root |
-| Template not found | Flask launched from a directory where `templates/` is not visible | Run the Flask command from repository root |
-| Model deserialization warning | scikit-learn version differs from model creation version | Use the pinned version or retrain in the target environment |
-| Port 5000 already in use | Another process occupies the Flask port | Stop that process or configure a different development port |
-| Port 8501 already in use | Another Streamlit process occupies the port | Use `python -m streamlit run streamlit_app.py --server.port 8502` |
-| PowerShell activation blocked | Execution policy prevents script activation | Use the process-scoped execution policy command in Section 17 |
-| Flask prediction fails | Missing, invalid, or non-numeric form values | Submit all six numeric inputs and inspect server logs |
+| `ModuleNotFoundError: flask` | Flask is not installed | Run `pip install Flask` |
+| `ModuleNotFoundError: streamlit` | Streamlit is missing | Install project requirements |
+| `ModuleNotFoundError: sklearn` | Scikit-learn is missing | Install `scikit-learn==1.3.2` |
+| Dataset `FileNotFoundError` | Incorrect dataset path | Run commands from the project root |
+| `model.pkl` not found | Model artifact is missing or path is incorrect | Verify the artifact location |
+| `metrics.json` not found | Metrics file is missing | Verify the project directory |
+| Flask template error | Template directory cannot be resolved | Run Flask from the project root |
+| Model compatibility warning | Different Scikit-learn version | Use the compatible pinned version |
+| Port 5000 already in use | Another process is using the port | Stop the process or change the Flask port |
+| Port 8501 already in use | Another Streamlit process is running | Use another Streamlit port |
+| PowerShell activation blocked | Execution policy restriction | Use process-scoped execution policy |
+| Prediction error | Invalid or missing numerical inputs | Enter all six valid numerical values |
 
-## 25. Author and Project Information
+### Useful PowerShell Commands
 
-**Naresh Kille**  
-GitHub: [Nareshk-97](https://github.com/Nareshk-97)
+Check Python version:
 
-Professional interests:
+```powershell
+python --version
+```
+
+Check installed dependencies:
+
+```powershell
+pip check
+```
+
+Install requirements:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Run Flask:
+
+```powershell
+python .\App.py\app.py
+```
+
+Run Streamlit:
+
+```powershell
+python -m streamlit run streamlit_app.py
+```
+
+## 24. Author and Project Information
+
+**Naresh Kille**
+
+Computer Science and Engineering
+
+### Technical Interests
 
 - Python Development
 - Artificial Intelligence
 - Machine Learning
-- Computer Vision
+- Full Stack Development
 - Software Engineering
+- Data Science
 
-Project repository: [FedGT on GitHub](https://github.com/Nareshk-97/Identification-Of-Malicious-Clients-In-Federated-Learning-With-Secure-Aggregation)
+### GitHub Profile
 
-## 26. License and Acknowledgements
+[Nareshk-97](https://github.com/Nareshk-97)
 
-No `LICENSE` file was present in the inspected repository archive. Therefore, no open-source license is declared by this README.
+### Project Repository
 
-Until a license is added, the repository remains subject to applicable default copyright rules. Do not assume that others have permission to redistribute, modify, or use the project merely because it is publicly visible on GitHub.
+[Identification of Malicious Clients in Federated Learning with Secure Aggregation](https://github.com/Nareshk-97/Identification-Of-Malicious-Clients-In-Federated-Learning-With-Secure-Aggregation)
 
-If an open-source release is intended, choose a license, add the corresponding `LICENSE` file to the repository root, and update this section to match it.
+## 25. License and Acknowledgements
 
-## 27. Technical Evidence Checklist
+No `LICENSE` file is currently documented in the project.
 
-This checklist distinguishes verified repository facts from missing or unimplemented areas.
+Until a license is added, the repository remains subject to applicable default copyright rules.
 
-| Technical claim | Evidence reviewed | Status |
+If an open-source release is intended, select an appropriate license and add the corresponding `LICENSE` file to the repository root.
+
+### Acknowledgements
+
+This project uses open-source Python libraries and machine-learning tools, including:
+
+- Python
+- Scikit-learn
+- Flask
+- Streamlit
+- Pandas
+- NumPy
+- Joblib
+
+These technologies support the development of the machine-learning model, data-processing workflow, and application interfaces.
+
+## 26. Technical Evidence Checklist
+
+This checklist summarizes the main project components and their implementation status.
+
+| Technical Component | Evidence | Status |
 |---|---|---|
-| Random Forest is used | `train.py`, `model.pkl` | Verified |
-| Six numerical input features | CSV columns, model metadata, both prediction interfaces | Verified |
-| Six target classes | CSV labels and model metadata | Verified |
-| 12,000 dataset records | CSV row count and `metrics.json` | Verified |
-| 80/20 split and random state 42 | `train.py` | Verified |
-| 100 estimators | `train.py`, serialized estimator | Verified |
-| Stored accuracy is 99.75% | `metrics.json` | Verified as stored result |
-| Feature importance is persisted | `metrics.json` | Verified |
-| Flask routes listed in this README exist | `App.py/app.py` | Verified |
-| Streamlit Home, Prediction, Dashboard views exist | `streamlit_app.py` | Verified |
-| Flask dependency is declared | `requirements.txt` | Missing |
-| Training CSV path resolves from repository root | `train.py` compared with archive tree | Mismatch |
-| Automated test suite exists | Archive file inventory | Not found |
-| Secure aggregation protocol exists | Source files inspected | Not found |
-| Federated client training exists | Source files inspected | Not found |
-| Group-testing implementation exists | Source files inspected | Not found |
-| Dataset provenance is documented | Repository files inspected | Not documented |
-| License file exists | Archive file inventory | Not found |
+| Python implementation | Python source files | Implemented |
+| Random Forest classifier | `train.py` | Implemented |
+| Six numerical input features | Dataset and model | Implemented |
+| Six classification labels | Dataset and model | Implemented |
+| Dataset loading | Pandas | Implemented |
+| Training and testing split | `train.py` | Implemented |
+| Model evaluation | Scikit-learn metrics | Implemented |
+| Feature importance | `metrics.json` | Implemented |
+| Model serialization | `model.pkl` | Implemented |
+| Metrics serialization | `metrics.json` | Implemented |
+| Flask application | `App.py/app.py` | Implemented |
+| Flask login interface | `templates/login.html` | Implemented |
+| Flask prediction interface | `templates/index.html` | Implemented |
+| Flask analytics dashboard | `templates/dashboard.html` | Implemented |
+| Streamlit application | `streamlit_app.py` | Implemented |
+| Dataset visualization | Streamlit dashboard | Implemented |
+| Feature-importance visualization | Application dashboards | Implemented |
+| Secure aggregation protocol | No implementation identified | Not implemented |
+| Federated client training | No implementation identified | Not implemented |
+| Group-testing implementation | No implementation identified | Not implemented |
+| Formal privacy guarantees | No implementation identified | Not implemented |
+| Open-source license | No license file documented | Not declared |
 
 ---
 
 <div align="center">
 
-**FedGT — Machine Learning Prototype for Malicious-Client Classification**
+**FedGT â€” Machine Learning Prototype for Malicious-Client Classification**
 
 Built by [Naresh Kille](https://github.com/Nareshk-97)
 

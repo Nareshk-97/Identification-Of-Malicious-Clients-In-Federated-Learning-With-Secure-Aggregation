@@ -1,1 +1,131 @@
-{"accuracy": 0.9975, "total_samples": 12000, "label_counts": {"Eavesdropping": 6075, "Data Poisoning": 2089, "Model Inversion": 1670, "DDoS Participant": 1054, "Normal": 681, "Sybil Attack": 431}, "feature_importance": {"Packet Loss Rate": 0.17119964733953988, "Latency (ms)": 0.15493489078365272, "Upload Throughput (Mbps)": 0.045163772225842606, "Download Throughput (Mbps)": 0.04354625706364125, "CPU Usage (%)": 0.32141326875278786, "Memory Usage (%)": 0.26374216383453575}}
+{
+    "accuracy": 0.99625,
+    "total_samples": 12000,
+    "training_samples": 9600,
+    "testing_samples": 2400,
+    "label_counts": {
+        "Eavesdropping": 6075,
+        "Data Poisoning": 2089,
+        "Model Inversion": 1670,
+        "DDoS Participant": 1054,
+        "Normal": 681,
+        "Sybil Attack": 431
+    },
+    "feature_importance": {
+        "Packet Loss Rate": 0.1660021213912057,
+        "Latency (ms)": 0.1598173682164842,
+        "Upload Throughput (Mbps)": 0.04496496305529381,
+        "Download Throughput (Mbps)": 0.04768050064705943,
+        "CPU Usage (%)": 0.32473144516571195,
+        "Memory Usage (%)": 0.256803601524245
+    },
+    "classification_report": {
+        "DDoS Participant": {
+            "precision": 1.0,
+            "recall": 0.985781990521327,
+            "f1-score": 0.9928400954653938,
+            "support": 211.0
+        },
+        "Data Poisoning": {
+            "precision": 0.9881796690307328,
+            "recall": 1.0,
+            "f1-score": 0.9940546967895363,
+            "support": 418.0
+        },
+        "Eavesdropping": {
+            "precision": 0.9991776315789473,
+            "recall": 1.0,
+            "f1-score": 0.9995886466474702,
+            "support": 1215.0
+        },
+        "Model Inversion": {
+            "precision": 0.9910714285714286,
+            "recall": 0.9970059880239521,
+            "f1-score": 0.9940298507462687,
+            "support": 334.0
+        },
+        "Normal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 136.0
+        },
+        "Sybil Attack": {
+            "precision": 1.0,
+            "recall": 0.9418604651162791,
+            "f1-score": 0.970059880239521,
+            "support": 86.0
+        },
+        "accuracy": 0.99625,
+        "macro avg": {
+            "precision": 0.9964047881968514,
+            "recall": 0.9874414072769263,
+            "f1-score": 0.9917621949813652,
+            "support": 2400.0
+        },
+        "weighted avg": {
+            "precision": 0.9962824088192186,
+            "recall": 0.99625,
+            "f1-score": 0.9962231037198971,
+            "support": 2400.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            208,
+            1,
+            0,
+            2,
+            0,
+            0
+        ],
+        [
+            0,
+            418,
+            0,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            1215,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            1,
+            333,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            0,
+            0,
+            136,
+            0
+        ],
+        [
+            0,
+            4,
+            0,
+            1,
+            0,
+            81
+        ]
+    ],
+    "confusion_matrix_labels": [
+        "DDoS Participant",
+        "Data Poisoning",
+        "Eavesdropping",
+        "Model Inversion",
+        "Normal",
+        "Sybil Attack"
+    ]
+}
